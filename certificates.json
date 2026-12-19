@@ -1,0 +1,24 @@
+{
+  "registry": "Demo registry for the certificate verification project",
+  "note": "Sample data only. These are not real certificates. Anyone who can edit this repository can change this file, so a match here proves nothing outside the demo.",
+  "certificates": [
+    {
+      "id": "RC-2026-001",
+      "name": "Aditi Sharma (sample)",
+      "course": "Web Development Fundamentals",
+      "issued": "2026-03-14"
+    },
+    {
+      "id": "RC-2026-002",
+      "name": "Rahul Verma (sample)",
+      "course": "Python Programming Basics",
+      "issued": "2026-05-02"
+    },
+    {
+      "id": "RC-2026-003",
+      "name": "Sample Student",
+      "course": "Internet of Things Essentials",
+      "issued": "2026-06-20"
+    }
+  ]
+}

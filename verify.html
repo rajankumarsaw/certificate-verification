@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a certificate | Certificate Verification Demo</title>
+<meta name="description" content="Check a certificate ID against the demo registry. Plain HTML, CSS and JavaScript, no server.">
+<meta name="theme-color" content="#080c11">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verify a certificate | Certificate Verification Demo">
+<meta property="og:description" content="Check a certificate ID against the demo registry. Plain HTML, CSS and JavaScript, no server.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1520'/%3E%3Ctext x='32' y='45' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='30' font-weight='700' fill='%234ea3ff' text-anchor='middle'%3ECV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">CV</span>
+      <span class="brand-text">Certificate verification</span>
+    </a>
+    <nav class="primary-nav" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Issue</a></li>
+        <li><a href="verify.html" aria-current="page">Verify</a></li>
+        <li><a href="https://github.com/rajankumarsaw/certificate-verification" target="_blank" rel="noopener noreferrer">Source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Demo project</p>
+      <h1>Verify a certificate</h1>
+      <p class="lead">Scan the QR code on a certificate, or type its ID below. The page looks the ID up in the demo registry and shows the record it finds.</p>
+    </div>
+  </section>
+
+  <section class="section" id="verify">
+    <div class="container">
+      <form class="search-form" id="search-form" role="search">
+        <label class="visually-hidden" for="search-input" style="position:absolute;left:-9999px;">Certificate ID</label>
+        <input type="text" id="search-input" placeholder="Certificate ID, e.g. RC-2026-001" autocomplete="off" spellcheck="false" maxlength="40">
+        <button class="btn btn-primary" type="submit">Verify</button>
+      </form>
+
+      <div id="result" aria-live="polite">
+        <div class="result result-idle">
+          <div class="result-head">
+            <span class="result-icon" aria-hidden="true">?</span>
+            <div>
+              <h2>Waiting for an ID</h2>
+              <p>Enter a certificate ID above, or open a verification link from a QR code.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="samples" hidden>
+        <p class="section-sub" style="margin-top:22px;">Sample IDs in the demo registry:</p>
+        <ul class="try-list" id="sample-list"></ul>
+      </div>
+
+      <p class="notice" style="margin-top:26px;"><strong>Demo registry.</strong> The records come from <code>certificates.json</code> in this repository and are sample data, not real certificates. Anyone who can edit the repository can change them, so treat a "valid" result as a demo of the flow, not as proof of a qualification.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Certificate verification demo &middot; plain HTML, CSS and JavaScript</p>
+    <p><a href="index.html">Issue a certificate</a> &middot; <a href="README.md">README</a></p>
+  </div>
+</footer>
+
+<script src="verify.js"></script>
+</body>
+</html>

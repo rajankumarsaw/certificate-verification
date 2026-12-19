@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue a certificate | Certificate Verification Demo</title>
+<meta name="description" content="A small client-side demo: issue a certificate with a QR code, then verify it in the browser. Plain HTML, CSS and JavaScript.">
+<meta name="theme-color" content="#080c11">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Certificate Verification Demo">
+<meta property="og:description" content="Issue a certificate with a QR code and verify it in the browser. Plain HTML, CSS and JavaScript.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1520'/%3E%3Ctext x='32' y='45' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='30' font-weight='700' fill='%234ea3ff' text-anchor='middle'%3ECV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">CV</span>
+      <span class="brand-text">Certificate verification</span>
+    </a>
+    <nav class="primary-nav" aria-label="Pages">
+      <ul>
+        <li><a href="index.html" aria-current="page">Issue</a></li>
+        <li><a href="verify.html">Verify</a></li>
+        <li><a href="https://github.com/rajankumarsaw/certificate-verification" target="_blank" rel="noopener noreferrer">Source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Demo project</p>
+      <h1>Issue a certificate with a QR code</h1>
+      <p class="lead">Fill the form and the page builds a certificate card with a QR code. Scanning the code opens the verify page, which looks the certificate ID up in the demo registry and shows whether it exists.</p>
+      <p class="notice"><strong>This is a demo, not a real certificate authority.</strong> The registry is a plain <code>certificates.json</code> file in this repository, so anyone with the repo can edit it. It shows how the flow works; a real deployment would keep the registry and the signing on a server. See the README for details.</p>
+    </div>
+  </section>
+
+  <section class="section" id="issue">
+    <div class="container split">
+      <div class="card reveal">
+        <h2 class="section-title">Certificate details</h2>
+        <p class="section-sub">Nothing is uploaded anywhere. The card is generated in your browser.</p>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <form id="issue-form" novalidate>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Aditi Sharma" autocomplete="name" maxlength="80" required>
+          </div>
+
+          <div class="field">
+            <label for="course">Course or programme</label>
+            <input type="text" id="course" name="course" placeholder="e.g. Web Development Fundamentals" maxlength="100" required>
+          </div>
+
+          <div class="field">
+            <label for="cert-id">Certificate ID</label>
+            <div class="id-row">
+              <input type="text" id="cert-id" name="cert-id" value="RC-2026-001" maxlength="40" spellcheck="false" required>
+              <button class="btn btn-ghost btn-small" type="button" id="new-id">New ID</button>
+            </div>
+            <span class="hint">Letters, numbers and dashes. This ID is what the verify page looks up.</span>
+          </div>
+
+          <div class="field">
+            <label for="issued">Issue date</label>
+            <input type="date" id="issued" name="issued" required>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Generate certificate</button>
+        </form>
+      </div>
+
+      <div id="output" class="reveal" hidden>
+        <article class="certificate" id="certificate" aria-live="polite">
+          <div class="cert-head">
+            <span class="cert-label">Certificate of completion</span>
+            <span class="brand-mark" aria-hidden="true">CV</span>
+          </div>
+          <div class="cert-body">
+            <div>
+              <h3 class="cert-name" id="cert-name">&nbsp;</h3>
+              <p class="cert-course">has completed <strong id="cert-course">&nbsp;</strong></p>
+              <dl class="cert-meta">
+                <div>
+                  <dt>Certificate ID</dt>
+                  <dd id="cert-id-out">&nbsp;</dd>
+                </div>
+                <div>
+                  <dt>Issued on</dt>
+                  <dd id="cert-date-out">&nbsp;</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="cert-qr">
+              <canvas id="qr" width="148" height="148" role="img" aria-label="QR code that opens the verification page"></canvas>
+              <p>Scan to verify</p>
+            </div>
+          </div>
+          <p class="cert-foot">Demo certificate generated in the browser. Not a real credential and not proof of any qualification.</p>
+        </article>
+
+        <p class="verify-url">Verification link: <a id="verify-link" href="verify.html"></a></p>
+        <p class="registry-status" id="registry-status" hidden></p>
+
+        <div class="cert-actions">
+          <button class="btn btn-primary" type="button" id="print">Print or save as PDF</button>
+          <button class="btn" type="button" id="copy">Copy verification link</button>
+          <a class="btn btn-ghost" id="open-verify" href="verify.html">Open verify page</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Certificate verification demo &middot; plain HTML, CSS and JavaScript</p>
+    <p><a href="verify.html">Verify a certificate</a> &middot; <a href="README.md">README</a></p>
+  </div>
+</footer>
+
+<script src="qrcode.js"></script>
+<script src="issue.js"></script>
+</body>
+</html>
