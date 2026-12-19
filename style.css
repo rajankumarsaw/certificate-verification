@@ -664,15 +664,26 @@ input::placeholder {
 
 /* ---------- animations ---------- */
 
-.js .reveal {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.js .reveal.is-visible {
-  opacity: 1;
-  transform: none;
+.hero .container > * {
+  animation: fade-up 0.5s ease both;
+}
+
+.card,
+.result,
+.certificate {
+  animation: fade-up 0.45s ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -680,11 +691,11 @@ input::placeholder {
     scroll-behavior: auto;
   }
 
-  .js .reveal,
-  .js .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .hero .container > *,
+  .card,
+  .result,
+  .certificate {
+    animation: none;
   }
 
   .btn {
