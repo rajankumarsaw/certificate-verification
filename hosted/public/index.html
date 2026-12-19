@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue a certificate &middot; Certificate Registry</title>
+  <meta name="description" content="Issue certificates with an automatic certificate number and a QR code, verify them, and keep the whole registry online.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M16 6l8 3v7c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V9z' fill='none' stroke='%234f9cf9' stroke-width='2'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='%234f9cf9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="issue">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">&#10003;</span>
+        <span>Certificate Registry</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" class="is-active">Issue</a>
+        <a href="registry.html">Registry</a>
+        <a href="verify.html">Verify</a>
+        <a href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="page-head fade-in">
+      <h1>Issue a certificate</h1>
+      <p class="lede">Fill in the details below. The certificate number is generated automatically and a QR code is added to the certificate.</p>
+    </section>
+
+    <div class="grid-2">
+      <form class="card form fade-in" id="issue-form" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" type="text" maxlength="120" required autocomplete="off" placeholder="e.g. Rajan Kumar Saw">
+        </div>
+        <div class="field">
+          <label for="course">Course or programme</label>
+          <input id="course" name="course" type="text" maxlength="160" required autocomplete="off" placeholder="e.g. Python Programming Bootcamp">
+        </div>
+        <div class="field">
+          <label for="date">Date of issue</label>
+          <input id="date" name="date" type="date" required>
+        </div>
+        <p class="flash flash-error" id="form-error" hidden></p>
+        <p class="hint">Next certificate number: <strong id="next-id">&hellip;</strong> &mdash; it is assigned automatically, there is nothing to type.</p>
+        <button class="btn btn-primary" type="submit" id="submit-btn">Create certificate</button>
+      </form>
+
+      <aside class="card aside fade-in">
+        <h2>How numbering works</h2>
+        <ul class="ticks">
+          <li>Numbers start at <code>0001</code> and go up one by one.</li>
+          <li>Change the prefix or the starting number on <a href="settings.html">Settings</a>.</li>
+          <li>Certificates already issued keep their numbers.</li>
+          <li>Every certificate is saved online the moment you create it.</li>
+        </ul>
+        <p class="muted small" id="total-count">Loading the registry&hellip;</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Hosted app &middot; every certificate is saved in the online registry, so it stays after a reload or a redeploy.</p>
+    </div>
+  </footer>
+
+  <script src="qrcode.js" defer></script>
+  <script src="app.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var field = document.getElementById("date");
+      if (field && !field.value) {
+        var now = new Date();
+        field.value = now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0");
+      }
+    });
+  </script>
+</body>
+</html>

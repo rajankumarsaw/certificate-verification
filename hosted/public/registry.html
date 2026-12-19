@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registry &middot; Certificate Registry</title>
+  <meta name="description" content="Every certificate ever issued, with a spreadsheet download.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M16 6l8 3v7c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V9z' fill='none' stroke='%234f9cf9' stroke-width='2'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='%234f9cf9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="registry">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">&#10003;</span>
+        <span>Certificate Registry</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Issue</a>
+        <a href="registry.html" class="is-active">Registry</a>
+        <a href="verify.html">Verify</a>
+        <a href="settings.html">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="page-head fade-in">
+      <h1>Registry</h1>
+      <p class="lede">Every certificate is one row in the online registry. <span id="registry-count"></span></p>
+    </section>
+
+    <div class="toolbar fade-in">
+      <form class="search" role="search" onsubmit="return false">
+        <label class="sr-only" for="q">Search the registry</label>
+        <input id="q" type="search" placeholder="Search by ID, name or course" autocomplete="off">
+      </form>
+      <a class="btn btn-primary" href="/api/export.csv" download>Download Excel (CSV)</a>
+    </div>
+
+    <div class="table-wrap card fade-in">
+      <table id="registry-table" hidden>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Course or programme</th>
+            <th scope="col">Date of issue</th>
+            <th scope="col">Created</th>
+          </tr>
+        </thead>
+        <tbody id="registry-body"></tbody>
+      </table>
+    </div>
+    <p class="card empty fade-in" id="registry-empty">Loading the registry&hellip;</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Hosted app &middot; the download opens in Excel, Google Sheets or LibreOffice.</p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

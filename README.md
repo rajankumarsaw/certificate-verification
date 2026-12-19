@@ -11,7 +11,10 @@ Live demo: <https://rajankumarsaw.github.io/certificate-verification/>
 | Version | Where it runs | Where the data lives |
 | --- | --- | --- |
 | Static demo (this folder) | GitHub Pages | `certificates.json`, read-only from the browser |
+| Hosted app, Netlify Functions | Netlify, free plan | Netlify Blobs (persistent online storage) |
 | Local app, Python + Flask | your own computer | `data/certificates.xlsx`, a real registry |
+
+The hosted app in [`hosted/`](hosted/README.md) is the one to share as a link: it is live on Netlify, the certificate number is generated automatically, and every record stays saved online after a reload, a redeploy or a restart.
 
 The static demo is for showing the flow. The local app in [`local-app/`](local-app/README.md) is the one that keeps records: it saves every certificate to an Excel file and generates the certificate numbers itself (starting at `0001`, with an optional prefix and start number on its Settings page).
 
