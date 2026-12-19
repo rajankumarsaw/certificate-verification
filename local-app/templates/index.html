@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Issue a certificate &middot; Certificate Registry{% endblock %}
+{% block content %}
+<section class="page-head fade-in">
+  <h1>Issue a certificate</h1>
+  <p class="lede">Fill in the details below. The certificate number is generated automatically and a QR code is added to the certificate.</p>
+</section>
+
+<div class="grid-2">
+  <form class="card form fade-in" method="post" action="{{ url_for('issue') }}">
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" maxlength="120" required autocomplete="off"
+             value="{{ form.name }}" placeholder="e.g. Rajan Kumar Saw">
+    </div>
+    <div class="field">
+      <label for="course">Course or programme</label>
+      <input id="course" name="course" type="text" maxlength="160" required autocomplete="off"
+             value="{{ form.course }}" placeholder="e.g. Python Programming Bootcamp">
+    </div>
+    <div class="field">
+      <label for="date">Date of issue</label>
+      <input id="date" name="date" type="date" value="{{ form.date }}" required>
+    </div>
+    <p class="hint">Next certificate number: <strong>{{ next_id }}</strong> &mdash; it is assigned automatically, there is nothing to type.</p>
+    <button class="btn btn-primary" type="submit">Create certificate</button>
+  </form>
+
+  <aside class="card aside fade-in">
+    <h2>How numbering works</h2>
+    <ul class="ticks">
+      <li>Numbers start at <code>0001</code> and go up one by one.</li>
+      <li>Change the prefix or the starting number on <a href="{{ url_for('settings_page') }}">Settings</a>.</li>
+      <li>Certificates already issued keep their numbers.</li>
+      <li>Every row is saved to the Excel file the moment you create it.</li>
+    </ul>
+    <p class="muted small">{{ total }} certificate{{ '' if total == 1 else 's' }} in the registry.</p>
+  </aside>
+</div>
+{% endblock %}

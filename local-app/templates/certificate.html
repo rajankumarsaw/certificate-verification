@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Certificate {{ cert.id }} &middot; Certificate Registry{% endblock %}
+{% block content %}
+<section class="page-head fade-in no-print">
+  <h1>Certificate created</h1>
+  <p class="lede">Certificate <code>{{ cert.id }}</code> is saved in the registry. Print it, save it as a PDF, or open the verify page.</p>
+</section>
+
+<div class="toolbar no-print fade-in">
+  <button class="btn btn-primary" type="button" data-print>Print or save as PDF</button>
+  <a class="btn" href="{{ url_for('verify_id', cert_id=cert.id) }}">Open verify page</a>
+  <button class="btn" type="button" data-copy="{{ verify_url }}">Copy verification link</button>
+  <a class="btn btn-ghost" href="{{ url_for('index') }}">Issue another</a>
+</div>
+
+<article class="certificate fade-in" id="certificate">
+  <p class="cert-kicker">Certificate of Completion</p>
+  <h2 class="cert-name">{{ cert.name }}</h2>
+  <p class="cert-line">has successfully completed</p>
+  <p class="cert-course">{{ cert.course }}</p>
+
+  <div class="cert-body">
+    <dl class="cert-meta">
+      <div>
+        <dt>Certificate ID</dt>
+        <dd><code>{{ cert.id }}</code></dd>
+      </div>
+      <div>
+        <dt>Date of issue</dt>
+        <dd>{{ cert.date|pretty_date }}</dd>
+      </div>
+    </dl>
+    <div class="cert-qr">
+      <img src="{{ qr }}" alt="QR code that opens the verification page for certificate {{ cert.id }}" width="168" height="168">
+      <p class="small">Scan to verify</p>
+    </div>
+  </div>
+
+  <p class="cert-verify">Verify at <a href="{{ verify_url }}">{{ verify_url }}</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Registry &middot; Certificate Registry{% endblock %}
+{% block content %}
+<section class="page-head fade-in">
+  <h1>Registry</h1>
+  <p class="lede">Every certificate is one row in <code>data/certificates.xlsx</code>. Showing {{ shown }} of {{ total }}.</p>
+</section>
+
+<div class="toolbar fade-in">
+  <form class="search" method="get" action="{{ url_for('registry') }}" role="search">
+    <label class="sr-only" for="q">Search the registry</label>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search by ID, name or course" autocomplete="off">
+    <button class="btn" type="submit">Search</button>
+    {% if query %}<a class="btn btn-ghost" href="{{ url_for('registry') }}">Clear</a>{% endif %}
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('export_excel') }}">Download Excel</a>
+</div>
+
+{% if rows %}
+<div class="table-wrap card fade-in">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Name</th>
+        <th scope="col">Course or programme</th>
+        <th scope="col">Date of issue</th>
+        <th scope="col">Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td data-label="ID"><a href="{{ url_for('verify_id', cert_id=row.id) }}"><code>{{ row.id }}</code></a></td>
+        <td data-label="Name">{{ row.name }}</td>
+        <td data-label="Course">{{ row.course }}</td>
+        <td data-label="Date of issue">{{ row.date|pretty_date }}</td>
+        <td data-label="Created" class="muted">{{ row.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="card empty fade-in">{{ 'No certificate matches that search.' if query else 'No certificates yet. Create the first one on the Issue page.' }}</p>
+{% endif %}
+{% endblock %}

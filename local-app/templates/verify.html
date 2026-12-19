@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Verify a certificate &middot; Certificate Registry{% endblock %}
+{% block content %}
+<section class="page-head fade-in">
+  <h1>Verify a certificate</h1>
+  <p class="lede">Scan the QR code on a certificate, or type its ID below.</p>
+</section>
+
+<form class="card search fade-in" method="get" action="{{ url_for('verify') }}" role="search">
+  <label class="sr-only" for="cert-id">Certificate ID</label>
+  <input id="cert-id" name="id" type="text" value="{{ cert_id }}" placeholder="e.g. 0001 or GEC-0500" autocomplete="off" autocapitalize="characters">
+  <button class="btn btn-primary" type="submit">Verify</button>
+</form>
+
+{% if searched %}
+  {% if cert %}
+    <section class="result result-ok fade-in" aria-live="polite">
+      <p class="result-title"><span class="badge badge-ok" aria-hidden="true">&#10003;</span> Valid certificate</p>
+      <dl class="result-grid">
+        <div><dt>Name</dt><dd>{{ cert.name }}</dd></div>
+        <div><dt>Course or programme</dt><dd>{{ cert.course }}</dd></div>
+        <div><dt>Certificate ID</dt><dd><code>{{ cert.id }}</code></dd></div>
+        <div><dt>Date of issue</dt><dd>{{ cert.date|pretty_date }}</dd></div>
+      </dl>
+      <p class="small muted">Found in the registry. Issued on record {{ cert.created_at }}.</p>
+    </section>
+  {% else %}
+    <section class="result result-bad fade-in" aria-live="polite">
+      <p class="result-title"><span class="badge badge-bad" aria-hidden="true">&#10005;</span> Certificate not found</p>
+      <p>No certificate with ID <code>{{ cert_id }}</code> is in the registry. Check the ID for a typo, or ask the issuer to confirm it.</p>
+    </section>
+  {% endif %}
+{% else %}
+  <p class="muted fade-in">{{ total }} certificate{{ '' if total == 1 else 's' }} in the registry. Type an ID above to check one.</p>
+{% endif %}
+{% endblock %}

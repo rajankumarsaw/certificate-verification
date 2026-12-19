@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Certificate Registry{% endblock %}</title>
+  <meta name="description" content="Issue certificates with an automatic certificate number and a QR code, verify them, and keep the whole registry in an Excel file.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M16 6l8 3v7c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V9z' fill='none' stroke='%234f9cf9' stroke-width='2'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='%234f9cf9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">&#10003;</span>
+        <span>Certificate Registry</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="{{ url_for('index') }}" class="{{ 'is-active' if request.endpoint in ('index', 'issue') else '' }}">Issue</a>
+        <a href="{{ url_for('registry') }}" class="{{ 'is-active' if request.endpoint == 'registry' else '' }}">Registry</a>
+        <a href="{{ url_for('verify') }}" class="{{ 'is-active' if request.endpoint in ('verify', 'verify_id') else '' }}">Verify</a>
+        <a href="{{ url_for('settings_page') }}" class="{{ 'is-active' if request.endpoint == 'settings_page' else '' }}">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Local app &middot; every certificate is saved in <code>data/certificates.xlsx</code> on this computer.</p>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
