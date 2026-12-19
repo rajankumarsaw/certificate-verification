@@ -304,6 +304,8 @@
       }
       var table = byId("registry-table");
       if (table) table.hidden = list.length === 0;
+      var wrap = byId("registry-table-wrap");
+      if (wrap) wrap.hidden = list.length === 0;
     }
   }
 
