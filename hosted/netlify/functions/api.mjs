@@ -140,6 +140,15 @@ export default async function handler(request) {
       return json(record, 201);
     }
 
+    // DELETE /api/certificates/<id> - remove a record (for a certificate issued by mistake)
+    if (path.startsWith("/certificates/") && method === "DELETE") {
+      const wanted = decodeURIComponent(path.slice("/certificates/".length));
+      const existing = await s.get(CERT_PREFIX + wanted, { type: "json" }).catch(() => null);
+      if (!existing) return json({ error: "not-found", id: wanted }, 404);
+      await s.delete(CERT_PREFIX + wanted);
+      return json({ deleted: true, id: wanted });
+    }
+
     // GET /api/certificates/<id> - one certificate, for the verify page
     if (path.startsWith("/certificates/") && method === "GET") {
       const wanted = decodeURIComponent(path.slice("/certificates/".length));

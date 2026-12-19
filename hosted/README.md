@@ -35,6 +35,7 @@ public/qrcode.js           QR code library (qrcode-generator, MIT), vendored so 
 | GET | `/api/certificates` | all certificates, the total, and the next ID |
 | POST | `/api/certificates` | issue one: `{ "name", "course", "date" }` - the ID is assigned by the server |
 | GET | `/api/certificates/<id>` | one certificate, `404` when it is not in the registry |
+| DELETE | `/api/certificates/<id>` | remove a record issued by mistake |
 | GET | `/api/settings` | prefix, next number, the ID the next certificate will get |
 | POST | `/api/settings` | save `{ "prefix", "nextNumber" }` |
 | GET | `/api/export.csv` | the whole registry as a spreadsheet |

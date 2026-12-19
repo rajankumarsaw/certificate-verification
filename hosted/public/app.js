@@ -237,6 +237,27 @@
         }
       });
 
+    if (body) {
+      body.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-delete]");
+        if (!button) return;
+        var id = button.getAttribute("data-delete");
+        if (!window.confirm("Delete certificate " + id + " from the registry? This cannot be undone.")) return;
+        button.disabled = true;
+        fetch(API + "/certificates/" + encodeURIComponent(id), { method: "DELETE" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("Could not delete (" + response.status + ")");
+            rows = rows.filter(function (row) { return row.id !== id; });
+            render(rows);
+            if (count) count.textContent = "Showing " + rows.length + " of " + rows.length + ".";
+          })
+          .catch(function (error) {
+            button.disabled = false;
+            window.alert(error.message);
+          });
+      });
+    }
+
     if (search) {
       search.addEventListener("input", function () {
         var q = search.value.trim().toLowerCase();
@@ -265,6 +286,8 @@
             '<td data-label="Course">' + escapeHtml(row.course) + "</td>" +
             '<td data-label="Date of issue">' + escapeHtml(formatDate(row.date)) + "</td>" +
             '<td data-label="Created" class="muted">' + escapeHtml(String(row.createdAt || "").replace("T", " ").slice(0, 16)) + "</td>" +
+            '<td class="row-actions"><button class="btn btn-ghost btn-sm" type="button" data-delete="' +
+            escapeHtml(row.id) + '">Delete</button></td>' +
             "</tr>"
           );
         })

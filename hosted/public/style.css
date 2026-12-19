@@ -344,3 +344,6 @@ tbody tr:hover { background: rgba(79, 156, 249, 0.05); }
 [hidden] { display: none !important; }
 .table-wrap[hidden] { display: none !important; }
 .btn[aria-disabled="true"], .btn:disabled { opacity: 0.6; cursor: progress; }
+
+.btn-sm { padding: 4px 10px; font-size: 0.82rem; }
+.row-actions { text-align: right; white-space: nowrap; }
