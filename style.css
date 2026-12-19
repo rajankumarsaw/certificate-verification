@@ -300,6 +300,11 @@ input::placeholder {
   font-family: var(--mono);
 }
 
+.id-row .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
