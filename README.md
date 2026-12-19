@@ -2,9 +2,24 @@
 
 A small demo of a certificate flow: an **issue** page builds a certificate card with a QR code, and a **verify** page checks the certificate ID from that QR code and shows whether the registry has a matching record.
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no backend. It runs from a static host such as GitHub Pages.
+The static demo is plain HTML, CSS and JavaScript. No framework, no build step, no backend. It runs from a static host such as GitHub Pages.
 
 Live demo: <https://rajankumarsaw.github.io/certificate-verification/>
+
+## Two versions
+
+| Version | Where it runs | Where the data lives |
+| --- | --- | --- |
+| Static demo (this folder) | GitHub Pages | `certificates.json`, read-only from the browser |
+| Local app, Python + Flask | your own computer | `data/certificates.xlsx`, a real registry |
+
+The static demo is for showing the flow. The local app in [`local-app/`](local-app/README.md) is the one that keeps records: it saves every certificate to an Excel file and generates the certificate numbers itself (starting at `0001`, with an optional prefix and start number on its Settings page).
+
+```bash
+cd local-app
+python -m pip install -r requirements.txt
+python app.py        # then open http://127.0.0.1:5000
+```
 
 ## What it does
 
@@ -65,7 +80,7 @@ The ID match is case-insensitive. Issue a certificate with the same ID and its Q
 - **Verification is entirely client-side.** The browser downloads the registry and compares strings. Nothing is signed and there is no server to check against.
 - **A real deployment needs a server.** The registry and the signing key would live server-side, the QR code would carry a signed token (or a short random ID that only the server can resolve), and the verify page would ask the server. Certificates could then be revoked, and the issuer's key would be the thing a verifier trusts.
 - **The QR code encodes a URL, not a certificate.** Anyone can point a QR code at this verify page with any ID, so a QR code on its own proves nothing. Always read the result on the verify page.
-- **Issued cards are not stored.** The issue page builds the card in your browser only; nothing is uploaded, and refreshing the page loses the card.
+- **Issued cards are not stored.** The issue page builds the card in your browser only; nothing is uploaded, and refreshing the page loses the card. If you need certificates to be stored, use the local app in [`local-app/`](local-app/README.md), which writes every certificate to an Excel file.
 
 ## Credits
 
