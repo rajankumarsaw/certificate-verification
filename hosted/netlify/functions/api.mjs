@@ -151,9 +151,17 @@ export default async function handler(request) {
 
     // GET /api/certificates/<id> - one certificate, for the verify page
     if (path.startsWith("/certificates/") && method === "GET") {
-      const wanted = decodeURIComponent(path.slice("/certificates/".length));
+      const wanted = decodeURIComponent(path.slice("/certificates/".length)).trim();
       if (!wanted) return json({ error: "Certificate ID is required." }, 400);
-      const record = await s.get(CERT_PREFIX + wanted, { type: "json" }).catch(() => null);
+      let record = await s.get(CERT_PREFIX + wanted, { type: "json" }).catch(() => null);
+      if (!record) {
+        // A typed ID should not fail on upper/lower case: "gec-0500" finds "GEC-0500".
+        const lower = wanted.toLowerCase();
+        const key = (await listKeys(s)).find(
+          (candidate) => candidate.slice(CERT_PREFIX.length).toLowerCase() === lower
+        );
+        if (key) record = await s.get(key, { type: "json" }).catch(() => null);
+      }
       if (!record) return json({ error: "not-found", id: wanted }, 404);
       return json(record);
     }
