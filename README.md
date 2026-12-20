@@ -1,10 +1,12 @@
-# Certificate Verification (demo)
+# Certificate Verification
 
-A small demo of a certificate flow: an **issue** page builds a certificate card with a QR code, and a **verify** page checks the certificate ID from that QR code and shows whether the registry has a matching record.
+A certificate flow in the browser: an **issue** page builds a certificate card with a QR code, and a **verify** page checks the certificate ID from that QR code and shows whether the registry has a matching record.
+
+**[Live demo](https://rajankumarsaw.github.io/certificate-verification/)**
+
+![Certificate verification screenshot](screenshot.png)
 
 The static demo is plain HTML, CSS and JavaScript. No framework, no build step, no backend. It runs from a static host such as GitHub Pages.
-
-Live demo: <https://rajankumarsaw.github.io/certificate-verification/>
 
 ## Two versions
 
@@ -85,6 +87,12 @@ The ID match is case-insensitive. Issue a certificate with the same ID and its Q
 - **The QR code encodes a URL, not a certificate.** Anyone can point a QR code at this verify page with any ID, so a QR code on its own proves nothing. Always read the result on the verify page.
 - **Issued cards are not stored.** The issue page builds the card in your browser only; nothing is uploaded, and refreshing the page loses the card. If you need certificates to be stored, use the local app in [`local-app/`](local-app/README.md), which writes every certificate to an Excel file.
 
+## Tech stack
+
+- Static demo: plain HTML, CSS and JavaScript, with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) vendored for the QR codes
+- Hosted app: Netlify Functions with Netlify Blobs for persistent storage
+- Local app: Python, Flask and an Excel registry (`openpyxl`)
+
 ## Credits
 
 - QR generation: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) v1.4.4 by Kazuhiko Arase (MIT licence), vendored in `qrcode.js` so the site works without a CDN.
@@ -92,4 +100,8 @@ The ID match is case-insensitive. Issue a certificate with the same ID and its Q
 
 ## Author
 
-Rajan Kumar Saw - <https://github.com/rajankumarsaw>
+**Rajan Kumar Saw** - B.Tech CSE (IoT), Government Engineering College Khagaria
+
+- GitHub: [@rajankumarsaw](https://github.com/rajankumarsaw)
+- LinkedIn: [rajankumarsaw](https://www.linkedin.com/in/rajankumarsaw)
+- Portfolio: [rajankumarsaw.github.io/portfolio](https://rajankumarsaw.github.io/portfolio/)
