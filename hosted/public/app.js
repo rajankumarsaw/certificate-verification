@@ -227,7 +227,6 @@
     request("/certificates")
       .then(function (data) {
         rows = data.items.slice().reverse();
-        if (count) count.textContent = "Showing " + rows.length + " of " + data.total + ".";
         render(rows);
       })
       .catch(function (error) {
@@ -249,7 +248,6 @@
             if (!response.ok) throw new Error("Could not delete (" + response.status + ")");
             rows = rows.filter(function (row) { return row.id !== id; });
             render(rows);
-            if (count) count.textContent = "Showing " + rows.length + " of " + rows.length + ".";
           })
           .catch(function (error) {
             button.disabled = false;
@@ -276,6 +274,11 @@
 
     function render(list) {
       if (!body) return;
+      if (count) {
+        count.textContent = list.length === rows.length
+          ? rows.length + (rows.length === 1 ? " certificate" : " certificates") + "."
+          : "Showing " + list.length + " of " + rows.length + ".";
+      }
       body.innerHTML = list
         .map(function (row) {
           return (
