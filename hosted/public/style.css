@@ -99,6 +99,12 @@ h2 { font-size: 1.15rem; }
 }
 .nav a:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
 .nav a.is-active { color: var(--accent); background: var(--accent-soft); }
+.nav-lock {
+  background: none; border: 1px solid var(--border); color: var(--muted);
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 0.88rem;
+  cursor: pointer; transition: color 0.15s ease, background 0.15s ease;
+}
+.nav-lock:hover { color: var(--text); background: var(--panel-2); }
 
 /* Layout */
 main { flex: 1; padding: 36px 20px 56px; }
@@ -123,6 +129,7 @@ main { flex: 1; padding: 36px 20px 56px; }
 
 /* Forms */
 .form { display: grid; gap: 16px; }
+.auth-card { max-width: 440px; margin-bottom: 22px; }
 .field { display: grid; gap: 6px; }
 .field label { font-size: 0.92rem; font-weight: 600; }
 input[type="text"], input[type="date"], input[type="number"], input[type="search"] {

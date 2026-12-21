@@ -7,6 +7,7 @@
 //   settings   -> { prefix, nextNumber }
 
 import { getStore } from "@netlify/blobs";
+import crypto from "node:crypto";
 
 export const config = { path: "/api/*" };
 
@@ -16,8 +17,81 @@ const SETTINGS_KEY = "settings";
 const DEFAULT_SETTINGS = { prefix: "", nextNumber: 1 };
 const PREFIX_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,19}$/;
 
+// The issuer password. ADMIN_PASSWORD_HASH holds a PBKDF2 hash, never the
+// password itself, and SESSION_SECRET signs the unlock token a browser keeps.
+// Both are Netlify environment variables, so no secret sits in this repository.
+// Without ADMIN_PASSWORD_HASH the issuer pages stay locked (they never fall open).
+const ADMIN_HASH = process.env.ADMIN_PASSWORD_HASH || "";
+const SESSION_SECRET = process.env.SESSION_SECRET || "";
+const TOKEN_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+const LOGIN_DELAY_MS = 400;
+
 function store() {
   return getStore({ name: STORE_NAME, consistency: "strong" });
+}
+
+function unauthorized() {
+  return json({ error: "unauthorized", message: "This page needs the issuer password." }, 401);
+}
+
+function notConfigured() {
+  return json(
+    { error: "not-configured", message: "No password is set up on this site yet." },
+    503
+  );
+}
+
+function readHash(text) {
+  const parts = String(text || "").trim().split("$");
+  if (parts.length !== 5 || parts[0] !== "pbkdf2") return null;
+  const iterations = Number(parts[2]);
+  if (!Number.isInteger(iterations) || iterations < 10000) return null;
+  const salt = Buffer.from(parts[3], "base64url");
+  const hash = Buffer.from(parts[4], "base64url");
+  if (!salt.length || !hash.length) return null;
+  return { digest: parts[1] || "sha256", iterations, salt, hash };
+}
+
+function passwordMatches(password) {
+  const stored = readHash(ADMIN_HASH);
+  if (!stored) return false;
+  const candidate = crypto.pbkdf2Sync(
+    String(password == null ? "" : password).normalize("NFKC"),
+    stored.salt,
+    stored.iterations,
+    stored.hash.length,
+    stored.digest
+  );
+  return crypto.timingSafeEqual(candidate, stored.hash);
+}
+
+function signToken(expiresAt) {
+  return crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update("issuer:" + expiresAt)
+    .digest("base64url");
+}
+
+function issueToken() {
+  const expiresAt = Date.now() + TOKEN_TTL_MS;
+  return { token: expiresAt + "." + signToken(expiresAt), expiresAt };
+}
+
+function tokenIsValid(token) {
+  if (!SESSION_SECRET || !token) return false;
+  const parts = String(token).split(".");
+  if (parts.length !== 2) return false;
+  const expiresAt = Number(parts[0]);
+  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
+  const expected = Buffer.from(signToken(expiresAt));
+  const given = Buffer.from(parts[1]);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+function isAuthed(request) {
+  const header = request.headers.get("authorization") || "";
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+  return match ? tokenIsValid(match[1].trim()) : false;
 }
 
 function json(body, status = 200) {
@@ -100,8 +174,35 @@ export default async function handler(request) {
   try {
     const s = store();
 
+    // POST /api/login - the issuer password, entered once per browser
+    if (path === "/login" && method === "POST") {
+      if (!readHash(ADMIN_HASH) || !SESSION_SECRET) return notConfigured();
+      let body = {};
+      try {
+        body = await request.json();
+      } catch (error) {
+        return json({ error: "Send a JSON body." }, 400);
+      }
+      if (!passwordMatches(body.password)) {
+        await new Promise((resolve) => setTimeout(resolve, LOGIN_DELAY_MS));
+        return json({ error: "wrong-password", message: "Wrong password." }, 401);
+      }
+      return json(issueToken());
+    }
+
+    // GET /api/auth - is this browser still unlocked?
+    if (path === "/auth" && method === "GET") {
+      return isAuthed(request) ? json({ ok: true }) : unauthorized();
+    }
+
+    // Everything below lists or changes the registry, so it needs the unlock.
+    // GET /api/certificates/<id> (the verify page and the printed card) and
+    // /health stay open: anyone holding a certificate must be able to check it.
+    const admin = isAuthed(request);
+
     // GET /api/certificates - the whole registry (newest last) plus the next ID
     if (path === "/certificates" && method === "GET") {
+      if (!admin) return unauthorized();
       const [items, settings] = await Promise.all([listCertificates(s), readSettings(s)]);
       const existing = new Set(items.map((item) => item.id.toLowerCase()));
       const { id: nextId } = nextFreeId(settings, existing);
@@ -110,6 +211,7 @@ export default async function handler(request) {
 
     // POST /api/certificates - issue a certificate; the ID is assigned here
     if (path === "/certificates" && method === "POST") {
+      if (!admin) return unauthorized();
       let body = {};
       try {
         body = await request.json();
@@ -142,6 +244,7 @@ export default async function handler(request) {
 
     // DELETE /api/certificates/<id> - remove a record (for a certificate issued by mistake)
     if (path.startsWith("/certificates/") && method === "DELETE") {
+      if (!admin) return unauthorized();
       const wanted = decodeURIComponent(path.slice("/certificates/".length));
       const existing = await s.get(CERT_PREFIX + wanted, { type: "json" }).catch(() => null);
       if (!existing) return json({ error: "not-found", id: wanted }, 404);
@@ -168,6 +271,7 @@ export default async function handler(request) {
 
     // GET /api/settings and POST /api/settings - prefix and starting number
     if (path === "/settings" && method === "GET") {
+      if (!admin) return unauthorized();
       const [settings, items] = await Promise.all([readSettings(s), listCertificates(s)]);
       const existing = new Set(items.map((item) => item.id.toLowerCase()));
       const { id: previewId } = nextFreeId(settings, existing);
@@ -175,6 +279,7 @@ export default async function handler(request) {
     }
 
     if (path === "/settings" && method === "POST") {
+      if (!admin) return unauthorized();
       let body = {};
       try {
         body = await request.json();
@@ -202,6 +307,7 @@ export default async function handler(request) {
 
     // GET /api/export.csv - the registry as a spreadsheet (opens in Excel)
     if (path === "/export.csv" && method === "GET") {
+      if (!admin) return unauthorized();
       const items = await listCertificates(s);
       const lines = ["ID,Name,Course,Date,Created At"];
       for (const item of items) {

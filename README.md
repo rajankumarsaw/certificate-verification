@@ -13,7 +13,7 @@ The static demo is plain HTML, CSS and JavaScript. No framework, no build step, 
 | Version | Where it runs | Where the data lives |
 | --- | --- | --- |
 | Static demo (this folder) | GitHub Pages | `certificates.json`, read-only from the browser |
-| Hosted app, Netlify Functions | Netlify, free plan | Netlify Blobs (persistent online storage) |
+| Hosted app, Netlify Functions | Netlify, free plan | Netlify Blobs (persistent online storage), issuer pages behind a password |
 | Local app, Python + Flask | your own computer | `data/certificates.xlsx`, a real registry |
 
 The hosted app in [`hosted/`](hosted/README.md) is the one to share as a link: it is live on Netlify, the certificate number is generated automatically, and every record stays saved online after a reload, a redeploy or a restart.

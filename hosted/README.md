@@ -39,6 +39,10 @@ public/qrcode.js           QR code library (qrcode-generator, MIT), vendored so 
 | GET | `/api/settings` | prefix, next number, the ID the next certificate will get |
 | POST | `/api/settings` | save `{ "prefix", "nextNumber" }` |
 | GET | `/api/export.csv` | the whole registry as a spreadsheet |
+| POST | `/api/login` | `{ "password" }` -> an unlock token for the issuer pages |
+| GET | `/api/auth` | whether this browser's unlock token is still good |
+
+Rows marked with an ID under `/api/certificates/` (`GET`) and `/health` are public; everything else needs `Authorization: Bearer <token>` from `/api/login`.
 
 ## Deploy your own copy
 
@@ -57,8 +61,29 @@ npx netlify dev        # http://localhost:8888
 
 `netlify dev` gives the functions the Blobs context they need. Opening `public/index.html` directly will not work, because the pages talk to `/api`.
 
+## Issuer password
+
+The issuer pages - Issue, Registry, Settings, and the CSV download - ask for a password once per browser and then stay unlocked on that device. **The Verify page needs no password**: anyone who receives a certificate must be able to check it, and `GET /api/certificates/<id>` stays public for exactly that.
+
+The password itself is never in this repository. Two Netlify environment variables hold it:
+
+| Variable | What it holds |
+| --- | --- |
+| `ADMIN_PASSWORD_HASH` | `pbkdf2$sha256$120000$<salt>$<hash>`, the PBKDF2 hash of the password |
+| `SESSION_SECRET` | a random string that signs the unlock token a browser keeps |
+
+Set them on Netlify under **Site configuration -> Environment variables**, scoped to Production, then redeploy. With `ADMIN_PASSWORD_HASH` missing the issuer pages stay locked (they never fall open), and `/api/login` answers `503`.
+
+To change the password, make a new hash and update `ADMIN_PASSWORD_HASH`:
+
+```bash
+node -e 'const c=require("node:crypto");const s=c.randomBytes(16);const h=c.pbkdf2Sync(process.argv[1],s,120000,32,"sha256");console.log("pbkdf2$sha256$120000$"+s.toString("base64url")+"$"+h.toString("base64url"))' 'the new password'
+```
+
+An unlock lasts 180 days in that browser. The **Lock** button in the header forgets it.
+
 ## Limitations
 
-- Verification is only as good as the registry: a certificate is "valid" because a record with that ID is in the store. Anyone with the link can issue a certificate, so for real use put the issue and settings pages behind a login (Netlify Identity or a password header) and keep the verify page public.
+- Verification is only as good as the registry: a certificate is "valid" because a record with that ID is in the store. Anyone who has the issuer password can issue one, so keep the password private.
 - Netlify Blobs is persistent storage, not a full database: no queries, no transactions. Two issues submitted in the same instant can race for a number; the app then skips to the next free one, so no ID is ever duplicated.
 - The registry download is CSV, not a native `.xlsx` file. Excel opens it directly.

@@ -3,6 +3,31 @@
   "use strict";
 
   var API = "/api";
+  var TOKEN_KEY = "cert-registry-unlock";
+
+  function getToken() {
+    try {
+      return window.localStorage.getItem(TOKEN_KEY) || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function setToken(token) {
+    try {
+      window.localStorage.setItem(TOKEN_KEY, token);
+    } catch (error) {
+      /* private mode: the unlock lasts for this page only */
+    }
+  }
+
+  function clearToken() {
+    try {
+      window.localStorage.removeItem(TOKEN_KEY);
+    } catch (error) {
+      /* nothing stored */
+    }
+  }
 
   function byId(id) {
     return document.getElementById(id);
@@ -30,11 +55,22 @@
   }
 
   function request(path, options) {
-    return fetch(API + path, options).then(function (response) {
+    var opts = Object.assign({}, options || {});
+    var headers = Object.assign({}, opts.headers || {});
+    var token = getToken();
+    if (token) headers.authorization = "Bearer " + token;
+    opts.headers = headers;
+    return fetch(API + path, opts).then(function (response) {
       return response.json().then(
         function (data) {
           if (!response.ok) {
-            var error = new Error((data && data.error) || "Request failed (" + response.status + ")");
+            if (response.status === 401 && path !== "/login") {
+              clearToken();
+              showGate("Your unlock expired. Enter the password again.");
+            }
+            var error = new Error(
+              (data && (data.message || data.error)) || "Request failed (" + response.status + ")"
+            );
             error.status = response.status;
             error.data = data;
             throw error;
@@ -46,6 +82,91 @@
         }
       );
     });
+  }
+
+  /* -------------------------------------------------------------- unlock */
+
+  function addLockButton() {
+    var nav = document.querySelector(".nav");
+    if (!nav || document.getElementById("lock-btn")) return;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.id = "lock-btn";
+    button.className = "nav-lock";
+    button.textContent = "Lock";
+    button.title = "Lock the issuer pages on this device";
+    button.addEventListener("click", function () {
+      clearToken();
+      window.location.reload();
+    });
+    nav.appendChild(button);
+  }
+
+  function showGate(message) {
+    var main = byId("main");
+    if (!main) return;
+    var gate = byId("auth-gate");
+    if (!gate) {
+      gate = document.createElement("section");
+      gate.id = "auth-gate";
+      gate.className = "fade-in";
+      gate.innerHTML =
+        '<div class="page-head">' +
+        "<h1>Issuer password</h1>" +
+        '<p class="lede">Issuing and managing certificates needs the password. Verifying a certificate stays open to everyone.</p>' +
+        "</div>" +
+        '<form class="card form auth-card" id="auth-form" novalidate>' +
+        '<div class="field">' +
+        '<label for="auth-password">Password</label>' +
+        '<input id="auth-password" name="password" type="password" autocomplete="current-password" required>' +
+        "</div>" +
+        '<p class="flash flash-error" id="auth-error" hidden></p>' +
+        '<button class="btn btn-primary" type="submit" id="auth-submit">Unlock</button>' +
+        '<p class="hint">Only you need this. <a href="verify.html">Verify a certificate</a> needs no password.</p>' +
+        "</form>";
+      main.insertBefore(gate, main.firstChild);
+      Array.prototype.slice.call(main.children).forEach(function (child) {
+        if (child !== gate) child.hidden = true;
+      });
+      byId("auth-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var input = byId("auth-password");
+        var button = byId("auth-submit");
+        var box = byId("auth-error");
+        box.hidden = true;
+        button.disabled = true;
+        button.textContent = "Checking\u2026";
+        request("/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ password: input.value })
+        })
+          .then(function (data) {
+            setToken(data.token);
+            window.location.reload();
+          })
+          .catch(function (error) {
+            button.disabled = false;
+            button.textContent = "Unlock";
+            box.textContent =
+              error.status === 401
+                ? "Wrong password. Try again."
+                : error.message || "Could not check the password.";
+            box.hidden = false;
+            input.select();
+          });
+      });
+    }
+    if (message) {
+      var errorBox = byId("auth-error");
+      if (errorBox) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+      }
+    }
+    gate.hidden = false;
+    var field = byId("auth-password");
+    if (field) field.focus();
   }
 
   function verifyUrlFor(id) {
@@ -222,7 +343,43 @@
     var empty = byId("registry-empty");
     var count = byId("registry-count");
     var search = byId("q");
+    var exportButton = byId("export-btn");
     var rows = [];
+
+    if (exportButton) {
+      exportButton.addEventListener("click", function () {
+        exportButton.disabled = true;
+        var label = exportButton.textContent;
+        exportButton.textContent = "Preparing\u2026";
+        var token = getToken();
+        fetch(API + "/export.csv", {
+          headers: token ? { authorization: "Bearer " + token } : {}
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error("Could not download the registry (" + response.status + ")");
+            return response.blob();
+          })
+          .then(function (blob) {
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = "certificates.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 4000);
+          })
+          .catch(function (error) {
+            window.alert(error.message);
+          })
+          .then(function () {
+            exportButton.disabled = false;
+            exportButton.textContent = label;
+          });
+      });
+    }
 
     request("/certificates")
       .then(function (data) {
@@ -243,9 +400,8 @@
         var id = button.getAttribute("data-delete");
         if (!window.confirm("Delete certificate " + id + " from the registry? This cannot be undone.")) return;
         button.disabled = true;
-        fetch(API + "/certificates/" + encodeURIComponent(id), { method: "DELETE" })
-          .then(function (response) {
-            if (!response.ok) throw new Error("Could not delete (" + response.status + ")");
+        request("/certificates/" + encodeURIComponent(id), { method: "DELETE" })
+          .then(function () {
             rows = rows.filter(function (row) { return row.id !== id; });
             render(rows);
           })
@@ -431,9 +587,31 @@
   /* ------------------------------------------------------------------ run */
 
   var page = document.body.getAttribute("data-page");
-  if (page === "issue") initIssue();
-  else if (page === "verify") initVerify();
-  else if (page === "registry") initRegistry();
-  else if (page === "settings") initSettings();
-  else if (page === "certificate") initCertificate();
+  var issuerPage = page === "issue" || page === "registry" || page === "settings";
+
+  if (issuerPage) {
+    addLockButton();
+    if (!getToken()) {
+      showGate();
+    } else {
+      request("/auth")
+        .then(function () {
+          runPage(page);
+        })
+        .catch(function () {
+          clearToken();
+          showGate();
+        });
+    }
+  } else {
+    runPage(page);
+  }
+
+  function runPage(name) {
+    if (name === "issue") initIssue();
+    else if (name === "verify") initVerify();
+    else if (name === "registry") initRegistry();
+    else if (name === "settings") initSettings();
+    else if (name === "certificate") initCertificate();
+  }
 })();
